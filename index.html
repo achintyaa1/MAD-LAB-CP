@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MapAI — Intelligent Map Experience</title>
+    <meta name="description"
+        content="A next-generation AI-powered map application with smart search, route planning, and location intelligence." />
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet Routing Machine -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <h1>MapAI</h1>
+            <p>Your intelligent map companion</p>
+            <div class="splash-bar">
+                <div class="splash-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="hidden">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar open">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <i class="fa-solid fa-map-location-dot logo-icon"></i>
+                    <span class="logo-text">MapAI</span>
+                </div>
+                <button id="sidebar-toggle" class="icon-btn" title="Toggle Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="search-section">
+                <div class="search-box" id="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search places, addresses..." autocomplete="off" />
+                    <button id="search-clear" class="icon-btn hidden"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="search-results" class="search-results hidden"></div>
+            </div>
+
+            <!-- Route Planner -->
+            <div class="section-card" id="route-card">
+                <div class="section-header">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Route Planner</span>
+                    <button class="collapse-btn" data-target="route-body"><i
+                            class="fa-solid fa-chevron-down"></i></button>
+                </div>
+                <div class="section-body" id="route-body">
+                    <div class="route-inputs">
+                        <div class="route-input-group">
+                            <span class="route-dot start"></span>
+                            <input type="text" id="route-from" placeholder="Starting point..." />
+                        </div>
+                        <div class="route-connector-line"></div>
+                        <div class="route-input-group">
+                            <span class="route-dot end"></span>
+                            <input type="text" id="route-to" placeholder="Destination..." />
+                        </div>
+                    </div>
+                    <div class="transport-modes">
+                        <button class="mode-btn active" data-mode="car" title="Driving"><i
+                                class="fa-solid fa-car"></i></button>
+                        <button class="mode-btn" data-mode="bike" title="Cycling"><i
+                                class="fa-solid fa-bicycle"></i></button>
+                        <button class="mode-btn" data-mode="walk" title="Walking"><i
+                                class="fa-solid fa-person-walking"></i></button>
+                    </div>
+                    <button id="get-route-btn" class="primary-btn">
+                        <i class="fa-solid fa-diamond-turn-right"></i> Get Route
+                    </button>
+                    <div id="route-info" class="route-info hidden"></div>
+                </div>
+            </div>
+
+            <!-- AI Assistant -->
+            <div class="section-card" id="ai-card">
+                <div class="section-header">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Assistant</span>
+                    <div class="ai-badge">BETA</div>
+                    <button class="collapse-btn" data-target="ai-body"><i class="fa-solid fa-chevron-down"></i></button>
+                </div>
+                <div class="section-body" id="ai-body">
+                    <div id="ai-chat" class="ai-chat">
+                        <div class="ai-message bot">
+                            <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+                            <div class="ai-bubble">
+                                Hey! I'm your AI map assistant. Ask me about places, routes, or what's nearby! 🗺️
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-quick-prompts">
+                        <button class="quick-prompt" data-prompt="What are the best restaurants near me?">🍽️
+                            Restaurants</button>
+                        <button class="quick-prompt" data-prompt="Find me popular tourist attractions in this area">🏛️
+                            Attractions</button>
+                        <button class="quick-prompt" data-prompt="What hospitals are nearby?">🏥 Hospitals</button>
+                        <button class="quick-prompt" data-prompt="Show me coffee shops around here">☕ Coffee</button>
+                    </div>
+                    <div class="ai-input-row">
+                        <input type="text" id="ai-input" placeholder="Ask AI anything about this map..." />
+                        <button id="ai-send" class="icon-btn ai-send-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer Controls -->
+            <div class="section-card">
+                <div class="section-header">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Map Layers</span>
+                    <button class="collapse-btn" data-target="layers-body"><i
+                            class="fa-solid fa-chevron-down"></i></button>
+                </div>
+                <div class="section-body" id="layers-body">
+                    <div class="layer-options">
+                        <label class="layer-toggle">
+                            <input type="radio" name="layer" value="street" checked />
+                            <span class="layer-label"><i class="fa-solid fa-road"></i> Street</span>
+                        </label>
+                        <label class="layer-toggle">
+                            <input type="radio" name="layer" value="satellite" />
+                            <span class="layer-label"><i class="fa-solid fa-satellite"></i> Satellite</span>
+                        </label>
+                        <label class="layer-toggle">
+                            <input type="radio" name="layer" value="dark" />
+                            <span class="layer-label"><i class="fa-solid fa-moon"></i> Dark Mode</span>
+                        </label>
+                        <label class="layer-toggle">
+                            <input type="radio" name="layer" value="terrain" />
+                            <span class="layer-label"><i class="fa-solid fa-mountain"></i> Terrain</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Places -->
+            <div class="section-card">
+                <div class="section-header">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span>Saved Places</span>
+                    <button class="collapse-btn" data-target="saved-body"><i
+                            class="fa-solid fa-chevron-down"></i></button>
+                </div>
+                <div class="section-body" id="saved-body">
+                    <div id="saved-places-list">
+                        <p class="empty-state">No saved places yet.<br />Click on the map and save a location!</p>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Map Container -->
+        <div id="map-container">
+            <div id="map"></div>
+
+            <!-- Top Controls -->
+            <div class="map-top-controls">
+                <button id="sidebar-toggle-map" class="map-control-btn" title="Toggle Sidebar">
+                    <i class="fa-solid fa-sidebar"></i>
+                </button>
+                <div class="traffic-badge" id="traffic-badge">
+                    <span class="traffic-dot pulse"></span>
+                    Live Traffic
+                </div>
+            </div>
+
+            <!-- Floating Map Controls -->
+            <div class="map-fab-controls">
+                <button id="locate-me-btn" class="fab-btn primary" title="My Location">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                </button>
+                <button id="zoom-in-btn" class="fab-btn" title="Zoom In">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button id="zoom-out-btn" class="fab-btn" title="Zoom Out">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <button id="fullscreen-btn" class="fab-btn" title="Fullscreen">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Weather Widget -->
+            <div id="weather-widget" class="weather-widget">
+                <div class="weather-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="weather-info">
+                    <span id="weather-temp">--°C</span>
+                    <span id="weather-desc">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Coordinates Display -->
+            <div id="coords-display" class="coords-display">
+                <i class="fa-solid fa-crosshairs"></i>
+                <span id="lat-display">0.0000</span>, <span id="lng-display">0.0000</span>
+            </div>
+        </div>
+
+        <!-- Location Info Panel (popup) -->
+        <div id="location-panel" class="location-panel hidden">
+            <button id="close-panel" class="close-panel-btn"><i class="fa-solid fa-xmark"></i></button>
+            <div id="panel-content"></div>
+        </div>
+
+        <!-- AI Insights Toast -->
+        <div id="ai-insight-toast" class="ai-insight-toast hidden">
+            <div class="toast-icon"><i class="fa-solid fa-robot"></i></div>
+            <div class="toast-content">
+                <span class="toast-label">AI Insight</span>
+                <p id="toast-message"></p>
+            </div>
+            <button id="close-toast" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

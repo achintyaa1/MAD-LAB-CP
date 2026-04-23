@@ -1,0 +1,21 @@
+# Flutter/Dart
+mapai_flutter/.dart_tool/
+mapai_flutter/.flutter-plugins
+mapai_flutter/.flutter-plugins-dependencies
+mapai_flutter/.packages
+mapai_flutter/build/
+mapai_flutter/.pub-cache/
+mapai_flutter/.pub/
+mapai_flutter/android/.gradle/
+mapai_flutter/android/local.properties
+mapai_flutter/android/key.properties
+mapai_flutter/ios/.symlinks/
+mapai_flutter/ios/Pods/
+mapai_flutter/ios/Flutter/flutter_export_environment.sh
+mapai_flutter/.metadata
+
+# General
+*.log
+*.swp
+.DS_Store
+Thumbs.db
